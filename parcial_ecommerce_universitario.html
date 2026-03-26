@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parcial Universitario de eCommerce</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-2: #115e59;
+      --accent: #dc2626;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --bad: #991b1b;
+      --bad-bg: #fee2e2;
+      --border: #dbe3ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+      padding: 32px 20px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+    header p {
+      margin: 6px 0;
+      max-width: 900px;
+    }
+    main { padding: 24px 20px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    label.inline-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    .question {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+    .question:first-of-type {
+      border-top: none;
+      margin-top: 0;
+      padding-top: 0;
+    }
+    .question h3 {
+      margin: 0 0 12px;
+      font-size: 1.06rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #e6fffb;
+      color: var(--primary-2);
+      border: 1px solid #99f6e4;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .option {
+      display: block;
+      margin: 10px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .option:hover { background: #f8fafc; }
+    .option input { margin-right: 10px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-print { background: #1d4ed8; color: white; }
+    #results {
+      display: none;
+    }
+    .score {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .mini {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .feedback-item {
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+    .correct { background: var(--ok-bg); color: var(--ok); border-color: #86efac; }
+    .incorrect { background: var(--bad-bg); color: var(--bad); border-color: #fca5a5; }
+    .muted { color: var(--muted); }
+    .footer-note {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    @media print {
+      body { background: white; }
+      header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .actions, .footer-note { display: none !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+      #results { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Parcial Universitario de eCommerce</h1>
+      <p><strong>Modalidad:</strong> selección múltiple con única respuesta</p>
+      <p><strong>Total:</strong> 20 preguntas — <strong>Valor:</strong> 5.0 — <strong>Calificación automática:</strong> sí</p>
+      <p>Instrucciones: complete sus datos, responda todas las preguntas y pulse <em>Calificar parcial</em>. El sistema mostrará puntaje, nota final sobre 5.0 y retroalimentación por pregunta.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <form id="quizForm">
+        <section class="card">
+          <h2>Datos del estudiante</h2>
+          <div class="meta-grid">
+            <div>
+              <label class="inline-label" for="studentName">Nombre del estudiante</label>
+              <input id="studentName" type="text" placeholder="Escriba su nombre" />
+            </div>
+            <div>
+              <label class="inline-label" for="studentCode">Código / identificación</label>
+              <input id="studentCode" type="text" placeholder="Escriba su código" />
+            </div>
+            <div>
+              <label class="inline-label" for="course">Asignatura</label>
+              <input id="course" type="text" value="eCommerce" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div id="questions"></div>
+          <div class="actions">
+            <button type="button" class="btn-primary" onclick="gradeQuiz()">Calificar parcial</button>
+            <button type="reset" class="btn-secondary" onclick="setTimeout(resetView, 0)">Reiniciar</button>
+            <button type="button" class="btn-print" onclick="window.print()">Imprimir / Guardar en PDF</button>
+          </div>
+        </section>
+      </form>
+
+      <section id="results" class="card">
+        <h2>Resultados</h2>
+        <div id="studentSummary" class="muted"></div>
+        <div id="scoreText" class="score"></div>
+        <div class="summary">
+          <div class="mini"><strong>Aciertos</strong><br><span id="correctCount">0</span> / 20</div>
+          <div class="mini"><strong>Porcentaje</strong><br><span id="percentage">0%</span></div>
+          <div class="mini"><strong>Nota final</strong><br><span id="finalGrade">0.0</span> / 5.0</div>
+          <div class="mini"><strong>Desempeño</strong><br><span id="performance">-</span></div>
+        </div>
+        <div id="feedback"></div>
+      </section>
+
+      <p class="footer-note">Archivo HTML autónomo: funciona sin internet y puede compartirse o abrirse en cualquier navegador moderno.</p>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        q: "1. ¿Cuál definición describe mejor el eCommerce según el material?",
+        options: [
+          "La venta física asistida por sistemas de facturación.",
+          "La compra y venta de productos o servicios a través de internet.",
+          "La publicidad pagada en redes sociales.",
+          "La administración interna del inventario de una tienda física."
+        ],
+        answer: 1,
+        explanation: "El eCommerce se define como la compra y venta de productos o servicios a través de internet."
+      },
+      {
+        q: "2. ¿Cuál de los siguientes es un ejemplo de canal de eCommerce mencionado en la presentación?",
+        options: [
+          "Solo puntos de venta presenciales.",
+          "Sitios web, marketplaces, redes sociales y aplicaciones móviles.",
+          "Únicamente radio y televisión.",
+          "Solo correo electrónico corporativo."
+        ],
+        answer: 1,
+        explanation: "La presentación incluye sitios web, marketplaces, redes sociales y apps móviles como canales del comercio electrónico."
+      },
+      {
+        q: "3. En el modelo B2B, la empresa vende principalmente a:",
+        options: [
+          "Consumidores finales.",
+          "Influencers que pautan publicidad.",
+          "Otras empresas.",
+          "Usuarios de Facebook Marketplace exclusivamente."
+        ],
+        answer: 2,
+        explanation: "B2B significa Business to Business: ventas entre empresas."
+      },
+      {
+        q: "4. ¿Cuál opción corresponde al modelo C2B?",
+        options: [
+          "Una tienda de ropa vende a un consumidor final.",
+          "Un mayorista vende a minoristas.",
+          "Un consumidor ofrece servicios o productos a una empresa.",
+          "Una persona vende un usado a otra persona."
+        ],
+        answer: 2,
+        explanation: "C2B se da cuando el consumidor ofrece productos o servicios a empresas, como influencers vendiendo publicidad."
+      },
+      {
+        q: "5. ¿Cuál es un beneficio del eCommerce señalado en el contenido?",
+        options: [
+          "Reducción total de la competencia.",
+          "Disponibilidad 24/7.",
+          "Eliminación de la logística.",
+          "Ausencia de costos operativos."
+        ],
+        answer: 1,
+        explanation: "Entre los beneficios se mencionan disponibilidad 24/7, alcance global, costos operativos reducidos y personalización."
+      },
+      {
+        q: "6. ¿Cuál de los siguientes fue presentado como desafío del eCommerce?",
+        options: [
+          "Competencia intensa.",
+          "No necesitar medios de pago.",
+          "No depender de datos del cliente.",
+          "Eliminar los procesos de envío."
+        ],
+        answer: 0,
+        explanation: "Los desafíos señalados incluyen logística y envíos, seguridad de pagos en línea y competencia intensa."
+      },
+      {
+        q: "7. Una plataforma de eCommerce se entiende como:",
+        options: [
+          "Un software para crear, administrar y optimizar una tienda en línea.",
+          "Un sistema exclusivo para publicidad en TV.",
+          "Una app solo para editar fotografías de productos.",
+          "Un método de pago bancario."
+        ],
+        answer: 0,
+        explanation: "La plataforma de eCommerce es el software que permite crear, administrar y optimizar una tienda online."
+      },
+      {
+        q: "8. ¿Qué tipo de plataforma se caracteriza por ser fácil de usar y alojada en la nube?",
+        options: [
+          "Open Source.",
+          "Headless eCommerce.",
+          "SaaS.",
+          "ERP local sin integración."
+        ],
+        answer: 2,
+        explanation: "Las plataformas SaaS como Shopify o BigCommerce se destacan por facilidad de uso y alojamiento en la nube."
+      },
+      {
+        q: "9. ¿Qué ventaja competitiva ofrecen las plataformas Open Source según la presentación?",
+        options: [
+          "Mayor personalización.",
+          "Menor necesidad técnica que SaaS.",
+          "No requieren mantenimiento.",
+          "Siempre incluyen logística propia."
+        ],
+        answer: 0,
+        explanation: "WooCommerce, Magento y PrestaShop permiten mayor personalización, aunque exigen más conocimiento técnico."
+      },
+      {
+        q: "10. En UX para eCommerce, la ley de Hick indica que:",
+        options: [
+          "Los usuarios recuerdan mejor los elementos aislados.",
+          "El tiempo para decidir aumenta con el número y complejidad de opciones.",
+          "La flexibilidad siempre mejora la usabilidad.",
+          "Los diseños largos convierten mejor."
+        ],
+        answer: 1,
+        explanation: "La ley de Hick plantea que a mayor cantidad y complejidad de opciones, más tiempo toma decidir."
+      },
+      {
+        q: "11. ¿Qué expresa el efecto estético-usabilidad?",
+        options: [
+          "Que un diseño agradable suele percibirse como más fácil de usar.",
+          "Que lo más complejo siempre parece más profesional.",
+          "Que la velocidad reemplaza la claridad visual.",
+          "Que los usuarios prefieren interfaces saturadas."
+        ],
+        answer: 0,
+        explanation: "El material afirma que el usuario percibe un diseño agradable como más sutil o más fácil de utilizar."
+      },
+      {
+        q: "12. ¿Cuál práctica se alinea con el principio de claridad y simplicidad?",
+        options: [
+          "Aumentar las rutas para llegar al producto.",
+          "Usar diseños recargados para mostrar más información.",
+          "Aplicar la regla de los 3 clics y evitar sobrecarga visual.",
+          "Ocultar la información de precios hasta el final."
+        ],
+        answer: 2,
+        explanation: "Claridad y simplicidad incluye regla de los 3 clics, diseño limpio y tipografía legible."
+      },
+      {
+        q: "13. En navegación intuitiva, una buena práctica es:",
+        options: [
+          "Menús con muchas opciones sin jerarquía.",
+          "Búsqueda con autocompletado, filtros y categorización precisa.",
+          "Eliminar categorías para que el usuario explore solo.",
+          "Usar nombres ambiguos en el menú."
+        ],
+        answer: 1,
+        explanation: "La presentación recomienda menús bien organizados y búsqueda eficiente con autocompletado y filtros."
+      },
+      {
+        q: "14. El enfoque responsive y mobile-first implica principalmente:",
+        options: [
+          "Diseñar solo para escritorio y adaptar después si sobra tiempo.",
+          "Adaptarse a móviles, tablets y escritorio, con elementos táctiles adecuados.",
+          "Reducir todo el contenido a una sola imagen.",
+          "Limitar formularios a más campos para obtener más datos."
+        ],
+        answer: 1,
+        explanation: "El contenido resalta adaptabilidad a todos los dispositivos, botones táctiles grandes y formularios optimizados."
+      },
+      {
+        q: "15. ¿Cuál acción ayuda al tiempo de carga rápido?",
+        options: [
+          "Subir imágenes pesadas sin compresión.",
+          "Añadir más scripts sin optimizar.",
+          "Usar WebP/JPEG comprimido, CDN y lazy loading.",
+          "Desactivar toda caché del sitio."
+        ],
+        answer: 2,
+        explanation: "Para acelerar la carga se propone optimizar imágenes, minimizar scripts y usar CDN y carga diferida."
+      },
+      {
+        q: "16. ¿Cuál elemento fortalece la confianza y seguridad en una tienda online?",
+        options: [
+          "Ocultar políticas de devolución.",
+          "Eliminar reseñas para evitar críticas.",
+          "Mostrar sellos de seguridad, garantías y opiniones de clientes.",
+          "Pedir datos irrelevantes en checkout."
+        ],
+        answer: 2,
+        explanation: "La confianza aumenta con sellos de seguridad, políticas visibles y reseñas destacadas."
+      },
+      {
+        q: "17. ¿Cuál KPI permite medir el porcentaje de usuarios que agregan productos pero no finalizan la compra?",
+        options: [
+          "ROI.",
+          "Abandono de carrito.",
+          "Clientes recurrentes.",
+          "Valor medio del pedido."
+        ],
+        answer: 1,
+        explanation: "El abandono de carrito es uno de los KPI de ventas del eCommerce mostrados en la clase."
+      },
+      {
+        q: "18. En el funnel de ventas de eCommerce, el BOFU se relaciona principalmente con:",
+        options: [
+          "Adquisición de tráfico.",
+          "Consideración e interés inicial.",
+          "Conversión y venta.",
+          "Investigación de mercado exploratoria."
+        ],
+        answer: 2,
+        explanation: "BOFU (Bottom of Funnel) corresponde a la etapa de conversión y venta."
+      },
+      {
+        q: "19. ¿Cuál conjunto corresponde a acciones básicas para diseñar una campaña digital de eCommerce?",
+        options: [
+          "Objetivos SMART, segmentación, elección de canales, contenidos y configuración técnica.",
+          "Solo abrir redes sociales y esperar tráfico orgánico.",
+          "Cambiar el logo cada semana y reducir precios sin análisis.",
+          "Eliminar medición para evitar sesgos."
+        ],
+        answer: 0,
+        explanation: "La presentación resume el diseño de campaña con objetivos SMART, segmentación, canales, contenidos y configuración técnica."
+      },
+      {
+        q: "20. Según la normativa legal presentada para Colombia, la Ley 1581 de 2012 se enfoca en:",
+        options: [
+          "La creación de marketplaces internacionales.",
+          "La protección de datos personales y el tratamiento de información del cliente.",
+          "La regulación exclusiva del email marketing.",
+          "La fijación del precio de envíos express."
+        ],
+        answer: 1,
+        explanation: "La Ley 1581 de 2012 regula el tratamiento de datos personales y exige seguridad, confidencialidad y consentimiento."
+      }
+    ];
+
+    function renderQuestions() {
+      const container = document.getElementById('questions');
+      container.innerHTML = '';
+      questions.forEach((item, index) => {
+        const block = document.createElement('div');
+        block.className = 'question';
+        const optionsHTML = item.options.map((opt, optIndex) => `
+          <label class="option">
+            <input type="radio" name="q${index}" value="${optIndex}">
+            ${opt}
+          </label>
+        `).join('');
+        block.innerHTML = `
+          <div class="badge">Pregunta ${index + 1} de ${questions.length}</div>
+          <h3>${item.q}</h3>
+          ${optionsHTML}
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    function performanceLabel(score) {
+      if (score >= 18) return 'Excelente';
+      if (score >= 15) return 'Sobresaliente';
+      if (score >= 12) return 'Aceptable';
+      return 'Insuficiente';
+    }
+
+    function gradeQuiz() {
+      let correct = 0;
+      const feedback = [];
+
+      questions.forEach((item, index) => {
+        const checked = document.querySelector(`input[name="q${index}"]:checked`);
+        const userAnswer = checked ? Number(checked.value) : null;
+        const isCorrect = userAnswer === item.answer;
+        if (isCorrect) correct += 1;
+
+        feedback.push({
+          index: index + 1,
+          isCorrect,
+          selected: userAnswer !== null ? item.options[userAnswer] : 'Sin responder',
+          correct: item.options[item.answer],
+          explanation: item.explanation
+        });
+      });
+
+      const percentage = (correct / questions.length) * 100;
+      const finalGrade = ((correct / questions.length) * 5).toFixed(1);
+      const studentName = document.getElementById('studentName').value.trim() || 'No registrado';
+      const studentCode = document.getElementById('studentCode').value.trim() || 'No registrado';
+      const course = document.getElementById('course').value.trim() || 'eCommerce';
+
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('studentSummary').innerHTML = `<strong>Estudiante:</strong> ${studentName} &nbsp; | &nbsp; <strong>Código:</strong> ${studentCode} &nbsp; | &nbsp; <strong>Asignatura:</strong> ${course}`;
+      document.getElementById('scoreText').textContent = `Resultado general: ${correct} respuestas correctas de ${questions.length}`;
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('percentage').textContent = `${percentage.toFixed(1)}%`;
+      document.getElementById('finalGrade').textContent = finalGrade;
+      document.getElementById('performance').textContent = performanceLabel(correct);
+
+      const feedbackHTML = feedback.map(item => `
+        <div class="feedback-item ${item.isCorrect ? 'correct' : 'incorrect'}">
+          <strong>Pregunta ${item.index}:</strong> ${item.isCorrect ? 'Correcta' : 'Incorrecta'}<br>
+          <strong>Respuesta marcada:</strong> ${item.selected}<br>
+          <strong>Respuesta esperada:</strong> ${item.correct}<br>
+          <strong>Retroalimentación:</strong> ${item.explanation}
+        </div>
+      `).join('');
+
+      document.getElementById('feedback').innerHTML = feedbackHTML;
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetView() {
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('feedback').innerHTML = '';
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>
